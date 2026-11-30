@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEIC Match — Học Tiếng Anh Ghép Thẻ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">TM</div>
+        <div class="brand-text">
+          <h1>TOEIC Match</h1>
+          <p>Ghép thẻ Anh – Việt chuẩn từ vựng TOEIC</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Chế độ xem">
+        <button class="nav-tab active" data-view="play" id="tab-play">
+          <span>🎮</span> Luyện tập
+        </button>
+        <button class="nav-tab" data-view="vocab" id="tab-vocab">
+          <span>📚</span> Kho từ vựng
+        </button>
+      </nav>
+
+      <div class="header-stats">
+        <div class="stat-pill" title="Số từ bạn đã ghép đúng ít nhất 1 lần">
+          <span class="stat-dot mastered"></span>
+          <span>Đã thuộc: <strong id="hdr-mastered">0</strong>/<span id="hdr-total">120</span></span>
+        </div>
+        <div class="stat-pill" title="Điểm cao nhất của bạn">
+          <span>🏆</span>
+          <span>Kỷ lục: <strong id="hdr-best">0</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PLAY VIEW -->
+    <main id="view-play" class="view active">
+      <!-- Game Controls -->
+      <section class="controls-card" aria-label="Cài đặt ván chơi">
+        <div class="control-group">
+          <label for="select-mode">Chế độ chơi</label>
+          <div class="segmented" role="group" aria-label="Chế độ chơi">
+            <button type="button" class="seg-btn active" data-mode="column">Ghép cột</button>
+            <button type="button" class="seg-btn" data-mode="memory">Lật thẻ</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="select-topic">Chủ đề TOEIC</label>
+          <select id="select-topic">
+            <option value="all">Tất cả chủ đề</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="select-level">Mục tiêu điểm</label>
+          <select id="select-level">
+            <option value="all">Mọi trình độ</option>
+            <option value="450+">450+ (Cơ bản)</option>
+            <option value="600+">600+ (Trung cấp)</option>
+            <option value="750+">750+ (Nâng cao)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="select-pairs">Số cặp thẻ</label>
+          <select id="select-pairs">
+            <option value="6">6 cặp (Nhanh)</option>
+            <option value="8" selected>8 cặp (Tiêu chuẩn)</option>
+            <option value="10">10 cặp (Thử thách)</option>
+            <option value="12">12 cặp (Chuyên sâu)</option>
+          </select>
+        </div>
+
+        <div class="control-actions">
+          <button type="button" id="btn-speech-toggle" class="icon-toggle active" title="Tự động đọc tiếng Anh khi chọn thẻ">
+            🔊 <span>Đọc từ</span>
+          </button>
+          <button type="button" id="btn-sfx-toggle" class="icon-toggle active" title="Bật/tắt hiệu ứng âm thanh">
+            🔔 <span>Âm thanh</span>
+          </button>
+          <button type="button" id="btn-new-game" class="btn-primary">
+            ↻ Ván mới
+          </button>
+        </div>
+      </section>
+
+      <!-- Live HUD -->
+      <section class="hud-bar" aria-label="Thông số ván chơi">
+        <div class="hud-item">
+          <span class="hud-label">Điểm</span>
+          <strong class="hud-value" id="hud-score">0</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Combo</span>
+          <strong class="hud-value combo" id="hud-combo">x1</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Chính xác</span>
+          <strong class="hud-value" id="hud-accuracy">100%</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Thời gian</span>
+          <strong class="hud-value" id="hud-timer">00:00</strong>
+        </div>
+        <div class="hud-progress-wrap">
+          <div class="hud-progress-top">
+            <span class="hud-label">Tiến độ</span>
+            <strong id="hud-progress-text">0 / 8 cặp</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="hud-progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Context Learning Banner -->
+      <section class="context-banner" id="context-banner" aria-live="polite">
+        <div class="context-badge">💡 Mẹo học nhanh</div>
+        <div class="context-content" id="context-content">
+          Chọn một thẻ <strong>Tiếng Anh</strong> và một thẻ <strong>Tiếng Việt</strong> tương ứng để ghép cặp.
+        </div>
+      </section>
+
+      <!-- Game Board -->
+      <section id="game-board" class="game-board" aria-label="Bảng ghép thẻ"></section>
+    </main>
+
+    <!-- VOCABULARY BANK VIEW -->
+    <main id="view-vocab" class="view">
+      <section class="vocab-toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="vocab-search"
+            placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt hoặc ví dụ..."
+          />
+        </div>
+        <select id="vocab-filter-topic" aria-label="Lọc theo chủ đề">
+          <option value="all">Tất cả chủ đề</option>
+        </select>
+        <select id="vocab-filter-level" aria-label="Lọc theo trình độ">
+          <option value="all">Mọi trình độ</option>
+          <option value="450+">450+</option>
+          <option value="600+">600+</option>
+          <option value="750+">750+</option>
+        </select>
+        <select id="vocab-filter-status" aria-label="Lọc theo trạng thái">
+          <option value="all">Mọi trạng thái</option>
+          <option value="mastered">Đã thuộc</option>
+          <option value="weak">Hay sai (Cần ôn)</option>
+          <option value="unseen">Chưa học</option>
+        </select>
+        <button type="button" id="btn-practice-weak" class="btn-secondary">
+          🎯 Luyện từ hay sai
+        </button>
+      </section>
+
+      <div class="vocab-meta" id="vocab-meta">Hiển thị 120 từ</div>
+      <section id="vocab-grid" class="vocab-grid"></section>
+    </main>
+  </div>
+
+  <!-- Round Summary Modal -->
+  <div class="modal-backdrop" id="summary-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Hoàn thành ván!</span>
+          <h2 id="modal-title">Tuyệt vời! 🎉</h2>
+        </div>
+        <button type="button" class="modal-close" id="btn-modal-close" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-stats">
+        <div class="m-stat">
+          <span>Tổng điểm</span>
+          <strong id="sum-score">0</strong>
+        </div>
+        <div class="m-stat">
+          <span>Thời gian</span>
+          <strong id="sum-time">00:00</strong>
+        </div>
+        <div class="m-stat">
+          <span>Chính xác</span>
+          <strong id="sum-accuracy">100%</strong>
+        </div>
+        <div class="m-stat">
+          <span>Combo tối đa</span>
+          <strong id="sum-combo">x1</strong>
+        </div>
+      </div>
+
+      <div class="modal-review">
+        <h3>Từ vựng trong ván này</h3>
+        <div class="review-list" id="sum-review-list"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-retry-mistakes" class="btn-secondary" hidden>
+          🎯 Ôn lại từ sai (<span id="mistake-count">0</span>)
+        </button>
+        <button type="button" id="btn-modal-new" class="btn-primary">
+          ↻ Chơi ván mới
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="data/toeic-vocab.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
